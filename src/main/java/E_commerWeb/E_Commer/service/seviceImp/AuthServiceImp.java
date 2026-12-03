@@ -13,14 +13,21 @@ import E_commerWeb.E_Commer.security.JwtService;
 import E_commerWeb.E_Commer.service.sevice.AuthService;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImp implements AuthService {
+
+    private static final Pattern BCRYPT_HASH =
+            Pattern.compile("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
 
     private final UserRepository userRepository;
 
@@ -88,33 +95,36 @@ public class AuthServiceImp implements AuthService {
     // =========================
     @Override
     public AuthResponse login(LoginRequest request) {
-        // Find user
         User user = userRepository
                 .findByEmail(request.getEmail())
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Email or password is incorrect"
-                        )
-                );
-        // Check password
-        boolean passwordMatch =
-                passwordEncoder.matches(
-                        request.getPassword(),
-                        user.getPassword()
-                );
-        if (!passwordMatch) {
-            throw new RuntimeException(
-                    "Email or password is incorrect"
-            );
-        }
-        // Generate JWT
-        String token =
-                jwtService.generateToken(user);
+                .orElseThrow(() -> new BadCredentialsException("Email or password is incorrect"));
 
-        // Return response
-        return userMapper.toAuthResponse(
-                user,
-                token
-        );
+        String storedPassword = user.getPassword();
+        boolean bcryptPassword = storedPassword != null
+                && BCRYPT_HASH.matcher(storedPassword).matches();
+        boolean passwordMatches;
+
+        if (bcryptPassword) {
+            passwordMatches = passwordEncoder.matches(request.getPassword(), storedPassword);
+        } else {
+            passwordMatches = MessageDigest.isEqual(
+                    request.getPassword().getBytes(StandardCharsets.UTF_8),
+                    storedPassword == null
+                            ? new byte[0]
+                            : storedPassword.getBytes(StandardCharsets.UTF_8)
+            );
+
+            if (passwordMatches) {
+                user.setPassword(passwordEncoder.encode(request.getPassword()));
+                userRepository.save(user);
+            }
+        }
+
+        if (!passwordMatches) {
+            throw new BadCredentialsException("Email or password is incorrect");
+        }
+
+        String token = jwtService.generateToken(user);
+        return userMapper.toAuthResponse(user, token);
     }
 }
