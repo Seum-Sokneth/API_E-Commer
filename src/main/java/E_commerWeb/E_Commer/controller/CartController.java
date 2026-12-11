@@ -3,6 +3,7 @@ package E_commerWeb.E_Commer.controller;
 import E_commerWeb.E_Commer.dto.request.CartRequest;
 import E_commerWeb.E_Commer.dto.response.CartResponse;
 import E_commerWeb.E_Commer.service.sevice.CartService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,7 @@ public class CartController {
     // CREATE
     @PostMapping
     public ResponseEntity<CartResponse> create(
-            @RequestBody CartRequest request
+            @Valid @RequestBody CartRequest request
     ) {
         CartResponse response = cartService.create(request);
 
@@ -48,11 +49,16 @@ public class CartController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/customer/{customerId}")
+    public ResponseEntity<List<CartResponse>> getByCustomerId(@PathVariable Long customerId) {
+        return ResponseEntity.ok(cartService.getByCustomerId(customerId));
+    }
+
     // UPDATE
     @PutMapping("/{id}")
     public ResponseEntity<CartResponse> update(
             @PathVariable Long id,
-            @RequestBody CartRequest request
+            @Valid @RequestBody CartRequest request
     ) {
         CartResponse response = cartService.update(id, request);
 

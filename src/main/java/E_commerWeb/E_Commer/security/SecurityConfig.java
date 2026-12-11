@@ -39,24 +39,43 @@ public class SecurityConfig {
                         // 1. PUBLIC ENDPOINTS
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/user").hasRole("ADMIN")
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
-
-                        // 2. CATEGORY ENDPOINTS
-                        .requestMatchers(HttpMethod.GET, "/api/category", "/api/category/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/category", "/api/category/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/category", "/api/category/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/category", "/api/category/**").hasRole("ADMIN")
-                        .requestMatchers("/api/category", "/api/category/**").hasRole("ADMIN")
-
-                        // 3. PRODUCT ENDPOINTS
+                        .requestMatchers(HttpMethod.GET,"/api/product-details").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/product", "/api/product/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/category", "/api/category/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/website-settings","/api/website-settings/**").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/product-details").permitAll()
+
+                        //   ADMIN ENDPOINTS
                         .requestMatchers(HttpMethod.POST, "/api/product", "/api/product/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/product", "/api/product/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/product", "/api/product/**").hasRole("ADMIN")
+                        .requestMatchers("/api/category", "/api/category/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/order/*/status").hasRole("ADMIN")
 
+                                                          // Category
+
+                        .requestMatchers(HttpMethod.POST, "/api/category", "/api/category/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/category", "/api/category/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/category", "/api/category/**").hasRole("ADMIN")
+
+                                                           // Setting
+
+                        .requestMatchers(HttpMethod.POST,"/api/website-settings","/api/website-settings/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT,"/api/website-settings","/api/website-settings/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE,"/api/website-settings","/api/website-settings/**").hasRole("ADMI")
+
+                        // 2. CATEGORY ENDPOINTS
+
+
+                        // 3. PRODUCT ENDPOINTS
+                        .requestMatchers(HttpMethod.GET, "/api/product", "/api/product/**").permitAll()
                         .requestMatchers("/api/product", "/api/product/**").hasRole("ADMIN")
+
+
 
                         // 4. PRODUCT IMAGES ENDPOINTS
                         .requestMatchers(HttpMethod.GET, "/api/product-images/**").permitAll()
@@ -76,9 +95,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/website-settings", "/api/website-setting/**").hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.GET,"/api/website-settings","/api/website-settings/**").permitAll()
-                        .requestMatchers(HttpMethod.POST,"/api/website-settings","/api/website-settings/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT,"/api/website-settings","/api/website-settings/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE,"/api/website-settings","/api/website-settings/**").hasRole("ADMIN")
+
 
                         .requestMatchers(HttpMethod.GET,"/api/cart","/api/cart/**").authenticated()
                         .requestMatchers(HttpMethod.POST,"/api/cart","/api/cart/**").authenticated()

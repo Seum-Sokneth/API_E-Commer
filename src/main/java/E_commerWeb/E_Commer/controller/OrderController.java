@@ -2,6 +2,8 @@ package E_commerWeb.E_Commer.controller;
 
 
 import E_commerWeb.E_Commer.dto.request.OrderRequest;
+import E_commerWeb.E_Commer.dto.request.CheckoutRequest;
+import E_commerWeb.E_Commer.dto.request.OrderStatusRequest;
 import E_commerWeb.E_Commer.dto.response.OrderResponse;
 
 import E_commerWeb.E_Commer.service.sevice.OrderService;
@@ -19,6 +21,37 @@ import java.util.List;
 public class OrderController {
 
     private final OrderService orderService;
+
+    @PostMapping("/checkout")
+    public ResponseEntity<OrderResponse> checkout(@Valid @RequestBody CheckoutRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(orderService.checkout(request));
+    }
+
+    @PutMapping("/{id}/delivery-address/{addressId}")
+    public ResponseEntity<OrderResponse> selectDeliveryAddress(
+            @PathVariable Long id,
+            @PathVariable Long addressId
+    ) {
+        return ResponseEntity.ok(orderService.selectDeliveryAddress(id, addressId));
+    }
+
+    @PostMapping("/{id}/confirm")
+    public ResponseEntity<OrderResponse> confirm(@PathVariable Long id) {
+        return ResponseEntity.ok(orderService.confirm(id));
+    }
+
+    @GetMapping("/{id}/tracking")
+    public ResponseEntity<OrderResponse> getTracking(@PathVariable Long id) {
+        return ResponseEntity.ok(orderService.getTracking(id));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<OrderResponse> updateStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody OrderStatusRequest request
+    ) {
+        return ResponseEntity.ok(orderService.updateStatus(id, request.getStatus()));
+    }
 
 
     // CREATE

@@ -2,6 +2,8 @@ package E_commerWeb.E_Commer.service.seviceImp;
 
 import E_commerWeb.E_Commer.dto.request.CustomerRequest;
 import E_commerWeb.E_Commer.dto.response.CustomerResponse;
+import E_commerWeb.E_Commer.enums.Role;
+import E_commerWeb.E_Commer.exception.BadRequestException;
 import E_commerWeb.E_Commer.exception.DuplicateResourceException;
 import E_commerWeb.E_Commer.exception.ResourceNotFoundException;
 import E_commerWeb.E_Commer.mapper.CustomerMapper;
@@ -27,15 +29,20 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Override
     public CustomerResponse create(CustomerRequest request) {
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with email: " + request.getEmail()));
+        User user = userRepository.findById(request.getUserId())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + request.getUserId()));
 
-        if (customerRepository.existsByUserEmail(request.getEmail())) {
-            throw new DuplicateResourceException("Customer already exists for email: " + request.getEmail());
+        if (user.getRole() != Role.USER) {
+            throw new BadRequestException("Customer must be linked to a user with the USER role");
+        }
+
+        if (customerRepository.existsByUser_Id(user.getId())) {
+            throw new DuplicateResourceException("Customer already exists for user id: " + user.getId());
         }
 
         Customer customer = customerMapper.toEntity(request);
         customer.setUser(user);
+        user.setCustomer(customer);
 
         Customer savedCustomer = customerRepository.save(customer);
         return customerMapper.toResponse(savedCustomer);

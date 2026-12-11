@@ -2,6 +2,11 @@ package E_commerWeb.E_Commer.service.seviceImp;
 
 import E_commerWeb.E_Commer.dto.request.PaymentRequest;
 import E_commerWeb.E_Commer.dto.response.PaymentResponse;
+import E_commerWeb.E_Commer.enums.OrderStatus;
+import E_commerWeb.E_Commer.enums.PaymentStatus;
+import E_commerWeb.E_Commer.exception.BadRequestException;
+import E_commerWeb.E_Commer.exception.DuplicateResourceException;
+import E_commerWeb.E_Commer.exception.ResourceNotFoundException;
 import E_commerWeb.E_Commer.mapper.PaymentMapper;
 import E_commerWeb.E_Commer.model.Customer;
 import E_commerWeb.E_Commer.model.Order;
@@ -32,33 +37,38 @@ public class PaymentServiceImp implements PaymentService {
 
         // Check customer
         Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() ->
-                        new RuntimeException("Customer not found with id: "
-                                + request.getCustomerId())
-                );
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Customer not found with id: " + request.getCustomerId()));
 
         // Check order
         Order order = orderRepository.findById(request.getOrderId())
-                .orElseThrow(() ->
-                        new RuntimeException("Order not found with id: "
-                                + request.getOrderId())
-                );
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Order not found with id: " + request.getOrderId()));
+
+        if (!order.getCustomer().getCustomerId().equals(customer.getCustomerId())) {
+            throw new BadRequestException("Order does not belong to this customer");
+        }
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new BadRequestException("Order must be confirmed before payment can be started");
+        }
 
         // Check duplicate payment
         if (paymentRepository.existsByOrderOrderId(request.getOrderId())) {
-            throw new RuntimeException(
-                    "Payment already exists for order id: "
-                            + request.getOrderId()
-            );
+            throw new DuplicateResourceException(
+                    "Payment already exists for order id: " + request.getOrderId());
         }
 
         Payment payment = Payment.builder()
                 .customer(customer)
                 .order(order)
                 .paymentType(request.getPaymentType())
+                .status(PaymentStatus.PENDING)
                 .build();
 
         Payment savedPayment = paymentRepository.save(payment);
+        order.setPayment(savedPayment);
+        order.setStatus(OrderStatus.AWAITING_PAYMENT);
+        orderRepository.save(order);
 
         return paymentMapper.mapToResponse(savedPayment);
     }
@@ -69,11 +79,7 @@ public class PaymentServiceImp implements PaymentService {
     public PaymentResponse getById(Long id) {
 
         Payment payment = paymentRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Payment not found with id: " + id
-                        )
-                );
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
 
         return paymentMapper.mapToResponse(payment);
     }
@@ -94,41 +100,12 @@ public class PaymentServiceImp implements PaymentService {
     public PaymentResponse update(Long id, PaymentRequest request) {
 
         Payment payment = paymentRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Payment not found with id: " + id
-                        )
-                );
-
-        Customer customer = customerRepository.findById(request.getCustomerId())
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Customer not found with id: "
-                                        + request.getCustomerId()
-                        )
-                );
-
-        Order order = orderRepository.findById(request.getOrderId())
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Order not found with id: "
-                                        + request.getOrderId()
-                        )
-                );
-
-        // If changing the order, make sure the new order
-        // doesn't already have another payment.
-        if (!payment.getOrder().getOrderId().equals(request.getOrderId())
-                && paymentRepository.existsByOrderOrderId(request.getOrderId())) {
-
-            throw new RuntimeException(
-                    "Payment already exists for order id: "
-                            + request.getOrderId()
-            );
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
+        if (payment.getStatus() != PaymentStatus.PENDING
+                || !payment.getCustomer().getCustomerId().equals(request.getCustomerId())
+                || !payment.getOrder().getOrderId().equals(request.getOrderId())) {
+            throw new BadRequestException("Only the payment method of a pending payment can be updated");
         }
-
-        payment.setCustomer(customer);
-        payment.setOrder(order);
         payment.setPaymentType(request.getPaymentType());
 
         Payment updatedPayment = paymentRepository.save(payment);
@@ -141,12 +118,14 @@ public class PaymentServiceImp implements PaymentService {
     public void delete(Long id) {
 
         Payment payment = paymentRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException(
-                                "Payment not found with id: " + id
-                        )
-                );
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found with id: " + id));
+        if (payment.getStatus() != PaymentStatus.PENDING) {
+            throw new BadRequestException("Only a pending payment can be deleted");
+        }
 
+        Order order = payment.getOrder();
         paymentRepository.delete(payment);
+        order.setPayment(null);
+        order.setStatus(OrderStatus.CONFIRMED);
     }
 }

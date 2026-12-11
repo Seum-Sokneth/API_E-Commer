@@ -1,10 +1,17 @@
 package E_commerWeb.E_Commer.model;
 
 import E_commerWeb.E_Commer.basseEnity.BaseEntity;
+import E_commerWeb.E_Commer.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
-@EqualsAndHashCode(callSuper = true)
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+
+@EqualsAndHashCode(callSuper = true, exclude = {
+        "category", "product", "cart", "customer", "payment", "deliveryAddress", "items"
+})
 @Entity
 @Table(name = "orders")
 @Getter
@@ -40,4 +47,23 @@ public class Order extends BaseEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "delivery_address_id")
     private DeliveryAddress deliveryAddress;
+
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    @ToString.Exclude
+    private List<OrderItem> items = new ArrayList<>();
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal totalAmount;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private OrderStatus status;
+
+    @PrePersist
+    protected void initializeStatus() {
+        if (status == null) {
+            status = OrderStatus.CHECKOUT;
+        }
+    }
 }

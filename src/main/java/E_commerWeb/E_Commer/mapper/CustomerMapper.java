@@ -47,10 +47,13 @@ public class CustomerMapper {
                 .state(customer.getState())
                 .country(customer.getCountry())
 
-                .cartId(
-                        customer.getCart() != null
-                                ? customer.getCart().getCartId()
-                                : null
+                .cartIds(
+                        customer.getCarts() != null
+                                ? customer.getCarts()
+                                .stream()
+                                .map(cart -> cart.getCartId())
+                                .toList()
+                                : Collections.emptyList()
                 )
 
                 .orderIds(

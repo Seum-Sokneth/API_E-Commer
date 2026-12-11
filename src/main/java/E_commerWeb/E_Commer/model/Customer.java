@@ -7,7 +7,7 @@ import lombok.*;
 import java.util.ArrayList;
 import java.util.List;
 
-@EqualsAndHashCode(callSuper = true, exclude = {"user", "cart", "orders", "payments", "deliveries"})
+@EqualsAndHashCode(callSuper = true, exclude = {"user", "carts", "orders", "payments", "deliveries"})
 @Entity
 @Table(name = "customers")
 @Getter
@@ -41,9 +41,10 @@ public class Customer extends BaseEntity {
     @JoinColumn(name = "user_id", referencedColumnName = "id", unique = true)
     private User user;
 
-    // Customer -> Cart
-    @OneToOne(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    private Cart cart;
+    // Customer -> Carts
+    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Cart> carts = new ArrayList<>();
 
     // Customer -> Orders
     @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

@@ -16,7 +16,9 @@ public class CartMapper {
                                 : null
                 )
 
-
+                .customerName(cart.getCustomer() != null && cart.getCustomer().getUser() != null
+                        ? cart.getCustomer().getUser().getName()
+                        : null)
 
                 .productId(
                         cart.getProduct() != null

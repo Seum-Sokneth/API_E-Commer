@@ -1,6 +1,7 @@
 package E_commerWeb.E_Commer.model;
 
 import E_commerWeb.E_Commer.basseEnity.BaseEntity;
+import E_commerWeb.E_Commer.enums.PaymentStatus;
 import E_commerWeb.E_Commer.enums.PaymentType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -39,4 +40,15 @@ public class Payment extends BaseEntity {
     @Column(nullable = false, length = 50)
     @Enumerated(EnumType.STRING)
     private PaymentType paymentType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PaymentStatus status;
+
+    @PrePersist
+    protected void initializeStatus() {
+        if (status == null) {
+            status = PaymentStatus.PENDING;
+        }
+    }
 }

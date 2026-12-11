@@ -31,7 +31,7 @@ public class CustomerResponse {
 
     private String country;
 
-    private Long cartId;
+    private List<Long> cartIds;
 
     private List<Long> orderIds;
 

@@ -1,7 +1,7 @@
 package E_commerWeb.E_Commer.dto.request;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
@@ -12,14 +12,9 @@ import lombok.*;
 @Builder
 public class CustomerRequest {
 
-    @NotBlank(message = "Name is required")
-    @Size(max = 100, message = "Name must not exceed 100 characters")
-    private String name;
-
-    @NotBlank(message = "Email is required")
-    @Email(message = "Invalid email format")
-    @Size(max = 150, message = "Email must not exceed 150 characters")
-    private String email;
+    @NotNull(message = "User ID is required")
+    @Positive(message = "User ID must be positive")
+    private Long userId;
 
     @Size(max = 30, message = "Telephone must not exceed 30 characters")
     @Pattern(regexp = "^\\+?[0-9\\s-]{7,30}$", message = "Invalid phone number format")

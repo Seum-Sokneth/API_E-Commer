@@ -18,7 +18,11 @@ public class PaymentMapper {
                                 : null
                 )
 
-
+                .customerName(
+                        payment.getCustomer() != null && payment.getCustomer().getUser() != null
+                                ? payment.getCustomer().getUser().getName()
+                                : null
+                )
 
                 .orderId(
                         payment.getOrder() != null
@@ -27,6 +31,7 @@ public class PaymentMapper {
                 )
 
                 .paymentType(payment.getPaymentType())
+                .status(payment.getStatus())
 
                 .build();
     }

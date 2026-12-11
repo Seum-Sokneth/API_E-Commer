@@ -22,7 +22,7 @@ public class PaymentController {
     // CREATE
     @PostMapping
     public ResponseEntity<PaymentResponse> create(
-            @Valid @ModelAttribute PaymentRequest request
+            @Valid @RequestBody PaymentRequest request
     ) {
 
         PaymentResponse response = paymentService.create(request);

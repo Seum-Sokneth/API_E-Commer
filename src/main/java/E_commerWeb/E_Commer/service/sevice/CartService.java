@@ -13,6 +13,8 @@ public interface CartService {
 
     List<CartResponse> getAll();
 
+    List<CartResponse> getByCustomerId(Long customerId);
+
     CartResponse update(Long id, CartRequest request);
 
     void delete(Long id);
